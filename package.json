@@ -1,7 +1,7 @@
 {
   "name": "@lh-ui/uniapp",
   "type": "module",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "lh-ui 家族 uni-app UI 层（Vue3 版，H5 + 微信小程序优先）",
   "license": "Apache-2.0",
   "author": "lhgb <i@lhgb.top>",
