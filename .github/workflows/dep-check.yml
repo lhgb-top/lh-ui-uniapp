@@ -1,0 +1,66 @@
+name: 依赖检查
+
+# 每周报告型依赖检查：查 @dcloudio 全家桶（vue3 tag）与 @lh-ui/share（latest）
+# 是否有可升级项。只开 / 更新 issue，不自动改任何文件；升级仍需人工 +
+# 全量回归 + changeset（流程见 scripts/dep-check.mjs 头注释与 AGENTS.md）。
+#
+# 退出码口径（scripts/dep-check.mjs）：0 = 全部最新；1 = 有可升级项；
+# 2 = 查询失败（不误报）。issue 只在退出码 1 时开。
+on:
+  schedule:
+    # 每周一 01:00 UTC（北京时间 09:00）
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  dep-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 跑依赖检查
+        id: check
+        run: |
+          node scripts/dep-check.mjs > /tmp/report.md 2>/tmp/error.log
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          cat /tmp/report.md >> "$GITHUB_STEP_SUMMARY" || true
+          # 步骤本身不因脚本退出码失败（后续步骤按 exit_code 分支）
+          exit 0
+
+      - name: 开 / 更新 issue（仅当有可升级项）
+        if: steps.check.outputs.exit_code == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # label 不存在则先建（首次运行守卫）
+          gh label create dependencies --color 00297b --description "依赖升级相关" || true
+          TITLE="依赖检查：可升级清单"
+          # 已存在同标题 issue 则追加评论（固定标题去重），否则新建
+          NUMBER=$(gh issue list --search "in:title ${TITLE}" --state open --json number --jq '.[0].number // empty')
+          if [ -n "${NUMBER}" ]; then
+            gh issue comment "${NUMBER}" --body-file /tmp/report.md
+            echo "已更新 issue #${NUMBER}"
+          else
+            gh issue create --title "${TITLE}" --body-file /tmp/report.md --label dependencies
+            echo "已新建 issue"
+          fi
+
+      - name: 查询失败告警
+        if: steps.check.outputs.exit_code == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat /tmp/error.log || true
+          gh label create dependencies --color 00297b || true
+          gh issue create --title "依赖检查：registry 查询失败" \
+            --body "本周依赖检查的 registry 查询失败，详见 workflow 日志。可能是网络抖动或 npm registry 异常，下周自动重试。" \
+            --label dependencies || true

@@ -33,3 +33,30 @@
     font-size: 1.35rem;
   }
 }
+
+/*
+  站点外壳（导航栏/侧边栏/链接/按钮等）跟随库预设主色：
+  --lh-primary-color 等由 <style id="lh-preset-theme"> 定义（config.ts 的
+  防闪烁脚本 + useDocsPresetTheme 运行时切换共用同一元素），外壳只引用同一批变量，
+  切换预设时即可整体换色。机制同 lh-ui-plus 文档站。
+  （uniapp 站不引组件库样式，这些变量仅由预设样式表提供，默认青花瓷。）
+*/
+:root {
+  --vp-c-brand: var(--lh-primary-color);
+  --vp-c-brand-light: var(--lh-primary-color-hover);
+  --vp-c-brand-lighter: var(--lh-primary-color-bg);
+  --vp-c-brand-dark: var(--lh-primary-color-active);
+  --vp-c-brand-link: var(--lh-primary-color);
+
+  --vp-home-hero-name-color: var(--lh-primary-color);
+  --vp-button-brand-border: var(--lh-primary-color);
+  /* 主色底上的文字不写死 #fff：松花/藤黄等浅主色下 #fff 对比度不足 AA */
+  --vp-button-brand-text: var(--lh-color-on-primary, #fff);
+  --vp-button-brand-bg: var(--lh-primary-color);
+  --vp-button-brand-hover-border: var(--lh-primary-color-hover);
+  --vp-button-brand-hover-text: var(--lh-color-on-primary, #fff);
+  --vp-button-brand-hover-bg: var(--lh-primary-color-hover);
+  --vp-button-brand-active-border: var(--lh-primary-color-active);
+  --vp-button-brand-active-text: var(--lh-color-on-primary, #fff);
+  --vp-button-brand-active-bg: var(--lh-primary-color-active);
+}

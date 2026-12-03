@@ -48,6 +48,99 @@ export const LH_IS_MP_TOUTIAO: boolean = (() => {
   // #endif
 })()
 
+/**
+ * 鸿蒙端（APP-HARMONY，M5.1 实验性加列）：编译到 HarmonyOS NEXT 的 app 通道。
+ * 渲染层是 ArkWeb（WebView）而非 ArkTS 原生——CSS 兼容在所有端里最宽松。
+ * root-portal 概念不适用（lh-root-portal 的条件编译自动落页内 fixed 分支），
+ * 版本判断也不需要（getLhLibVersion 的兜底分支返回 null）。
+ */
+export const LH_IS_APP_HARMONY: boolean = (() => {
+  // #ifdef APP-HARMONY
+  return true
+  // #endif
+  // #ifndef APP-HARMONY
+  return false
+  // #endif
+})()
+
+/**
+ * 飞书小程序（MP-LARK，M5.2 实验性加列）：TTSS / .ttml 体系与抖音同族，
+ * 无 root-portal（lh-root-portal 自动落页内 fixed 分支，同抖音口径）。
+ */
+export const LH_IS_MP_LARK: boolean = (() => {
+  // #ifdef MP-LARK
+  return true
+  // #endif
+  // #ifndef MP-LARK
+  return false
+  // #endif
+})()
+
+/**
+ * QQ 小程序（MP-QQ，M5.2 实验性加列）：QSS 官方称「兼容 WXSS」，
+ * selectorQuery.in() 官方确认支持；无 root-portal（页内 fixed 分支）。
+ */
+export const LH_IS_MP_QQ: boolean = (() => {
+  // #ifdef MP-QQ
+  return true
+  // #endif
+  // #ifndef MP-QQ
+  return false
+  // #endif
+})()
+
+/**
+ * 百度小程序（MP-BAIDU，M5.3 实验性加列）：swan / bcss 体系，
+ * 无 root-portal（lh-root-portal 自动落页内 fixed 分支，同抖音口径）。
+ */
+export const LH_IS_MP_BAIDU: boolean = (() => {
+  // #ifdef MP-BAIDU
+  return true
+  // #endif
+  // #ifndef MP-BAIDU
+  return false
+  // #endif
+})()
+
+/**
+ * 京东小程序（MP-JD，M5.3 实验性加列）：官方文档可达性差，
+ * 一律按 WXSS 最严口径保守覆盖；无 root-portal（页内 fixed 分支）。
+ */
+export const LH_IS_MP_JD: boolean = (() => {
+  // #ifdef MP-JD
+  return true
+  // #endif
+  // #ifndef MP-JD
+  return false
+  // #endif
+})()
+
+/**
+ * 快手小程序（MP-KUAISHOU，M5.3 实验性加列）：与抖音同属字节系小程序，
+ * 无 root-portal（页内 fixed 分支，同抖音口径）。
+ */
+export const LH_IS_MP_KUAISHOU: boolean = (() => {
+  // #ifdef MP-KUAISHOU
+  return true
+  // #endif
+  // #ifndef MP-KUAISHOU
+  return false
+  // #endif
+})()
+
+/**
+ * 小红书小程序（MP-XHS，M-w14 实验性加列）：文档可达性一般，按 WXSS 最严口径
+ * 保守覆盖；root-portal 支持度未取证 → 不进白名单（弹层走页内 fixed 分支）。
+ */
+export const LH_IS_MP_XHS: boolean = (() => {
+  // #ifdef MP-XHS
+  return true
+  // #endif
+  // #ifndef MP-XHS
+  return false
+  // #endif
+})()
+
 /** 视口信息（与 LhDOMRectLike 的 viewport 入参同构，喂 computePosition 用） */
 export interface LhViewport {
   top: number
@@ -86,7 +179,8 @@ export function getLhWindowInfo(): LhViewport {
  * 微信 root-portal 需基础库 >= 2.25.2，支付宝 root-portal 同样有客户端版本门槛，
  * 低版本一律降级为页内 fixed。抖音不支持 root-portal，直接返回 null
  * （lh-root-portal 的条件编译分支本来就不为抖音渲染 root-portal 节点）。
- * H5 走 teleport，无版本判断需求。
+ * 鸿蒙 root-portal 概念不适用（ArkWeb 渲染，页内 fixed 天然完整可用）；H5 走
+ * teleport，均无版本判断需求。
  */
 export function getLhLibVersion(): string | null {
   // #ifdef MP-WEIXIN

@@ -15,6 +15,12 @@ import type { LhBacktopResolvedProps } from './types'
 const LH_BACKTOP_TRANSITION_MS = 250
 
 /**
+ * 平滑滚动收尾兜底窗口：浏览器平滑动画典型时长 ~300ms，
+ * 收尾 scroll 事件在个别 webview 会丢失，动画结束后按真实位置再校正一次。
+ */
+const LH_BACKTOP_SMOOTH_SETTLE_MS = 350
+
+/**
  * BackTop 返回顶部胶水（逻辑对齐 plus 仓，MP 端改 scroll-view 变体）
  *
  * 可见性判定走 share core 纯函数（isBackTopVisible），滚动命令走
@@ -147,7 +153,7 @@ export function useLhBacktop(
           const el = props.target ? document.querySelector<HTMLElement>(props.target) : null
           const finalTop = el instanceof HTMLElement ? el.scrollTop : window.scrollY
           applyScrollTop(finalTop)
-        }, 350)
+        }, LH_BACKTOP_SMOOTH_SETTLE_MS)
       }
       return
     }

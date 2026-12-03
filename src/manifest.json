@@ -5,24 +5,6 @@
   "versionName": "0.0.0",
   "versionCode": "0",
   "transformPx": false,
-  "app-plus": {
-    "usingComponents": true,
-    "nvueStyleCompiler": "uni-app",
-    "compilerVersion": 3,
-    "splashscreen": {
-      "alwaysShowBeforeRender": true,
-      "waiting": true,
-      "autoclose": true,
-      "delay": 0
-    },
-    "modules": {},
-    "distribute": {
-      "android": { "permissions": ["<uses-permission android:name=\"android.permission.INTERNET\"/>"] },
-      "ios": {},
-      "sdkConfigs": {}
-    }
-  },
-  "quickapp": {},
   "mp-weixin": {
     "appid": "",
     "setting": {
@@ -56,9 +38,80 @@
     "usingComponents": true,
     "mergeVirtualHostAttributes": true
   },
+  "mp-lark": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "mergeVirtualHostAttributes": true
+  },
+  "mp-qq": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "mergeVirtualHostAttributes": true
+  },
+  "mp-baidu": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "mergeVirtualHostAttributes": true
+  },
+  "mp-jd": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "mergeVirtualHostAttributes": true
+  },
+  "mp-kuaishou": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "mergeVirtualHostAttributes": true
+  },
+  "mp-xhs": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true,
+      "postcss": true
+    },
+    "usingComponents": true,
+    "mergeVirtualHostAttributes": true
+  },
   "h5": {
     "title": "lh-ui uniapp",
     "router": { "mode": "hash" }
+  },
+  "app-harmony": {
+    "distribute": {
+      "bundleName": "top.lhgb.ui.uniapp"
+    }
   },
   "vueVersion": "3"
 }

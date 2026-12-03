@@ -172,6 +172,8 @@ const {
   placeholderText,
   ariaLabelText,
   inputLabel,
+  hueLabel,
+  alphaLabel,
   saturationStyle,
   saturationPointerStyle,
   hueThumbStyle,
@@ -211,10 +213,6 @@ function onPanelBlur(event: Event) {
   const target = (event as unknown as { target?: HTMLInputElement }).target
   commitInput(detail?.value ?? target?.value ?? '')
 }
-
-/** 滑杆可达名称（色相 / 透明度无独立 locale 词条，UI 层定名） */
-const hueLabel = '色相'
-const alphaLabel = '透明度'
 
 /** 键盘步进仅 H5：小程序无键盘事件，此处由条件编译守卫，MP 端不调用（同 lh-slider） */
 function handleTriggerKeydown(event: KeyboardEvent) {

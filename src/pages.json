@@ -157,6 +157,72 @@
       }
     },
     {
+      "path": "pages/circle-progress/circle-progress",
+      "style": {
+        "navigationBarTitleText": "CircleProgress 进度环"
+      }
+    },
+    {
+      "path": "pages/chart/chart",
+      "style": {
+        "navigationBarTitleText": "Chart 统计图"
+      }
+    },
+    {
+      "path": "pages/countdown/countdown",
+      "style": {
+        "navigationBarTitleText": "Countdown 倒计时"
+      }
+    },
+    {
+      "path": "pages/carousel/carousel",
+      "style": {
+        "navigationBarTitleText": "Carousel 轮播"
+      }
+    },
+    {
+      "path": "pages/list/list",
+      "style": {
+        "navigationBarTitleText": "List 滚动列表"
+      }
+    },
+    {
+      "path": "pages/search/search",
+      "style": {
+        "navigationBarTitleText": "Search 搜索框"
+      }
+    },
+    {
+      "path": "pages/pull-refresh/pull-refresh",
+      "style": {
+        "navigationBarTitleText": "PullRefresh 下拉刷新"
+      }
+    },
+    {
+      "path": "pages/index-bar/index-bar",
+      "style": {
+        "navigationBarTitleText": "IndexBar 索引栏"
+      }
+    },
+    {
+      "path": "pages/watermark/watermark",
+      "style": {
+        "navigationBarTitleText": "Watermark 水印"
+      }
+    },
+    {
+      "path": "pages/ellipsis/ellipsis",
+      "style": {
+        "navigationBarTitleText": "Ellipsis 文本省略"
+      }
+    },
+    {
+      "path": "pages/highlight/highlight",
+      "style": {
+        "navigationBarTitleText": "Highlight 文本高亮"
+      }
+    },
+    {
       "path": "pages/statistic/statistic",
       "style": {
         "navigationBarTitleText": "Statistic 统计数值"
@@ -226,6 +292,12 @@
       "path": "pages/image/image",
       "style": {
         "navigationBarTitleText": "Image 图片"
+      }
+    },
+    {
+      "path": "pages/image-preview/image-preview",
+      "style": {
+        "navigationBarTitleText": "ImagePreview 图片预览"
       }
     },
     {
@@ -388,6 +460,54 @@
       "path": "pages/color-picker/color-picker",
       "style": {
         "navigationBarTitleText": "ColorPicker 颜色选择器"
+      }
+    },
+    {
+      "path": "pages/qrcode/qrcode",
+      "style": {
+        "navigationBarTitleText": "Qrcode 二维码"
+      }
+    },
+    {
+      "path": "pages/signature/signature",
+      "style": {
+        "navigationBarTitleText": "Signature 签名"
+      }
+    },
+    {
+      "path": "pages/floating-panel/floating-panel",
+      "style": {
+        "navigationBarTitleText": "FloatingPanel 悬浮面板"
+      }
+    },
+    {
+      "path": "pages/navbar/navbar",
+      "style": {
+        "navigationBarTitleText": "Navbar 顶部导航栏"
+      }
+    },
+    {
+      "path": "pages/tabbar/tabbar",
+      "style": {
+        "navigationBarTitleText": "Tabbar 底部标签栏"
+      }
+    },
+    {
+      "path": "pages/action-sheet/action-sheet",
+      "style": {
+        "navigationBarTitleText": "ActionSheet 动作面板"
+      }
+    },
+    {
+      "path": "pages/notice-bar/notice-bar",
+      "style": {
+        "navigationBarTitleText": "NoticeBar 公告栏"
+      }
+    },
+    {
+      "path": "pages/barcode/barcode",
+      "style": {
+        "navigationBarTitleText": "Barcode 条形码"
       }
     },
     {

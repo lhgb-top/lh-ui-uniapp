@@ -83,3 +83,68 @@
   - 支付宝：弹层按基础库版本决定 root-portal 或页内 fixed；同页多实例的弹层组件重点确认定位不串节点（`selectorQuery.in()` 无效）。
   - 抖音：弹层一律页内 fixed，确认弹层不被页面流遮挡（z-index 生效）。
 - 差异点速查见 [平台支持 — 支付宝 / 抖音的具体限制](/guide/platform)。
+
+---
+
+## 鸿蒙端回归（实验性加列，M5.1）
+
+鸿蒙端是 app 通道（ArkWeb 渲染），不是小程序开发者工具体系——产出是
+`dist/build/app-harmony`（`pnpm build:app-harmony`），需用 **DevEco Studio 5.x**
+打开配套的鸿蒙工程并配置签名后跑 **API 12+** 设备 / 模拟器。
+
+- **工具链前置**：HBuilderX 4.27+（仅 Vue3）、DevEco Studio 5.0.3.400+、鸿蒙
+  API 12+。本仓只在 manifest 配了 `bundleName`（`top.lhgb.ui.uniapp`），签名证书
+  与 hap 打包由使用者完成（调试证书即可跑真机）。
+- **通用基线**（上方 G1–G4）逐页过一遍，鸿蒙是 web 渲染，暗色（`page.dark`）
+  与语言切换应与 H5 一致。
+- **差异走查重点**：
+  - 弹层类（select / dialog / tooltip / autocomplete / mentions / color-picker /
+    drawer / popover / popconfirm / cascader / date-picker / dropdown / menu）：
+    全部走**页内 fixed**，重点确认弹层不被页面流遮挡、z-index 生效、遮罩点击关闭。
+  - 滚动类（affix / backtop / anchor / virtual-list / table）：scrollTop prop
+    注入与 `update:scrollTop` / `update:scrollIntoView` 事件契约路径。
+  - color-picker 拖拽轴：鸿蒙无 touch 派发链差异（web 体系），但需真机确认触屏
+    拖拽手感与 H5 一致。
+  - 键盘导航 / hover / focus-trap 本期**按 MP 口径关闭**，验到了视为预期。
+- 验完若弹层 fixed 表现良好，可评估把鸿蒙并入 root-portal 的 H5 teleport 分支
+  （计划文档 §二十 D-13 的后续评估项）。
+
+---
+
+## 飞书 / QQ 小程序回归（实验性加列，M5.2）
+
+两端都是标准小程序开发者工具体系：`pnpm build:mp-lark` / `pnpm build:mp-qq`，
+产物在 `dist/build/mp-lark` / `dist/build/mp-qq`，用对应开发者工具打开。
+
+- **通用基线**（上方 G1–G4）逐页过。
+- **弹层类**（select / dialog / tooltip / autocomplete / mentions / color-picker 等）：
+  两端均无 root-portal，走**页内 fixed**——重点确认弹层不被页面流遮挡、
+  z-index 生效、遮罩点击关闭（同抖音的回归口径）。
+- **锚点 / 回顶**（anchor / backtop）：QQ 的 `pageScrollTo` 无 selector——
+  scroll-view 内定位走 `update:scrollIntoView` 事件契约（页面级兜底为
+  `scrollTop`），重点验证事件契约路径而非 pageScrollTo(selector)。
+- **QQ 专属注意**：QSS 兼容 WXSS，但基础库停在 2022 年底（v1.60.0），
+  遇到新特性（如 `:has()` 的 H5-only 包裹产物）属预期表现。
+
+---
+
+## 百度 / 京东 / 快手小程序回归（实验性加列，M5.3）
+
+三端均为标准小程序开发者工具体系：`pnpm build:mp-baidu` / `pnpm build:mp-jd` /
+`pnpm build:mp-kuaishou`，产物在 `dist/build/mp-baidu` / `dist/build/mp-jd` /
+`dist/build/mp-kuaishou`，用对应开发者工具打开。
+
+- **通用基线**（上方 G1–G4）逐页过。
+- **弹层类**（select / dialog / tooltip / autocomplete / mentions / color-picker 等）：
+  三端保守按无 root-portal 走**页内 fixed**——重点确认弹层不被页面流遮挡、
+  z-index 生效、遮罩点击关闭（同抖音的回归口径）。
+- **锚点 / 回顶**（anchor / backtop）：三端 `pageScrollTo` 是否支持 selector
+  **均未取证**——scroll-view 内定位一律走 `update:scrollIntoView` 事件契约
+  （页面级兜底为 `scrollTop`），回归重点验证事件契约路径而非
+  pageScrollTo(selector)。
+- **样式回归**：三端均未官方取证，样式差异按 WXSS 最严口径保守覆盖——
+  若真机出现选择器级失效（通配 / 结构伪类等的净化产物），优先怀疑端样式
+  限制并回报，由本仓登记到计划 §二十。
+- **自动化口径**：本机无开发者工具也可跑的集成验证——
+  `pnpm smoke`（全端编译冒烟 + 产物结构断言），见上方「通用基线」与
+  `scripts/build-smoke.mjs` 头注释；真机回归仍需各端开发者工具。

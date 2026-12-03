@@ -11,8 +11,12 @@
 export interface LhPreviewImageOptions {
   /** 预览图地址列表 */
   urls: string[]
-  /** 初始预览的图片下标（uni 端默认 0） */
-  current?: number
+  /**
+   * 初始预览的图片：链接字符串（全端通用，小程序原生 API 的口径）
+   * 或下标数字（H5 运行时兼容；不填则默认首张）。image-preview 传链接，
+   * 保证三小程序端与 H5 行为一致。
+   */
+  current?: string | number
 }
 
 /**

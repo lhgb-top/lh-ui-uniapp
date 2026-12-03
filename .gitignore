@@ -1,11 +1,12 @@
 node_modules
-dist
+/dist
 unpackage
 coverage
 .dev-dist
 tsconfig.dev.json
 docs/.vitepress/cache
 docs/.vitepress/dist
+docs/.vitepress/theme/locale-pages.ts
 *.log
 .DS_Store
 

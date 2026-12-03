@@ -167,6 +167,9 @@ page {
   --lh-calendar-border: #EEE9E2;
   --lh-affix-z-index: 900;
   --lh-backtop-z-index: 900;
+  --lh-index-bar-anchor-bg: #F5F0EB;
+  --lh-index-bar-anchor-active-bg: #D8D3CC;
+  --lh-index-bar-mask: rgba(0, 0, 0, 0.7);
   --lh-menu-bg: #FAF6F0;
   --lh-menu-padding: 8px;
   --lh-menu-border: #EEE9E2;
@@ -210,6 +213,20 @@ page {
   --lh-upload-border: #D8D3CC;
   --lh-upload-trigger-padding: 24px;
   --lh-anchor-color: #5A5A5A;
+  --lh-chart-series-1: #2B4C7C;
+  --lh-chart-series-2: #5B8C5A;
+  --lh-chart-series-3: #C4A35A;
+  --lh-chart-series-4: #B23A3A;
+  --lh-chart-series-5: #7A6AA8;
+  --lh-chart-series-6: #6E96A8;
+  --lh-chart-grid-color: #EEE9E2;
+  --lh-chart-axis-color: #8A8A8A;
+  --lh-chart-bar-radius: 2px;
+  --lh-chart-tooltip-bg: #FAF6F0;
+  --lh-chart-tooltip-border: #E5E0D8;
+  --lh-chart-tooltip-text: #2C2C2C;
+  --lh-chart-legend-color: #5A5A5A;
+  --lh-chart-empty-color: #8A8A8A;
   --lh-image-viewer-mask: rgba(0, 0, 0, 72%);
   --lh-focus-color: #2B4C7C;
   --lh-focus-ring-width: 2px;
@@ -304,6 +321,9 @@ page.dark,
   --lh-timeline-timestamp: var(--lh-text-secondary); /* no-fallback */
   --lh-collapse-border: #302B28;
   --lh-segmented-bg: #242018;
+  --lh-index-bar-anchor-bg: #2A2620;
+  --lh-index-bar-anchor-active-bg: #3A352D;
+  --lh-index-bar-mask: rgba(0, 0, 0, 0.8);
   --lh-menu-bg: #242018;
   --lh-menu-border: #302B28;
   --lh-menu-item-hover-bg: #302B28;
@@ -335,5 +355,18 @@ page.dark,
   --lh-anchor-color: var(--lh-text-regular); /* no-fallback */
   --lh-calendar-border: var(--lh-border-color-lighter); /* no-fallback */
   --lh-image-viewer-mask: rgba(0, 0, 0, 80%);
+  --lh-chart-series-1: #7FA8D9;
+  --lh-chart-series-2: #8FBF8E;
+  --lh-chart-series-3: #D9BC7E;
+  --lh-chart-series-4: #D96A63;
+  --lh-chart-series-5: #A68FC7;
+  --lh-chart-series-6: #8FB4C4;
+  --lh-chart-grid-color: #332D28;
+  --lh-chart-axis-color: var(--lh-text-secondary); /* no-fallback */
+  --lh-chart-tooltip-bg: #2A2420;
+  --lh-chart-tooltip-border: #3A3530;
+  --lh-chart-tooltip-text: #E8E0D8;
+  --lh-chart-legend-color: var(--lh-text-regular); /* no-fallback */
+  --lh-chart-empty-color: var(--lh-text-secondary); /* no-fallback */
   --lh-focus-color: #7FA6D9;
 }

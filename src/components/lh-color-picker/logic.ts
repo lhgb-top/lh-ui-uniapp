@@ -94,6 +94,8 @@ export function useLhColorPicker(
   )
   const ariaLabelText = computed(() => props.ariaLabel || t('colorPicker.label', '颜色选择器'))
   const inputLabel = computed(() => t('colorPicker.inputLabel', '颜色值'))
+  const hueLabel = computed(() => t('colorPicker.hue', '色相'))
+  const alphaLabel = computed(() => t('colorPicker.alpha', '透明度'))
 
   /** 饱和度板背景：当前色相的纯色（横向白 → 纵向黑混合由样式层渐变叠加） */
   const saturationStyle = computed(() => ({ backgroundColor: `hsl(${hsv.value.h}, 100%, 50%)` }))
@@ -333,6 +335,8 @@ export function useLhColorPicker(
     placeholderText,
     ariaLabelText,
     inputLabel,
+    hueLabel,
+    alphaLabel,
     saturationStyle,
     saturationPointerStyle,
     hueThumbStyle,

@@ -75,7 +75,20 @@ import LhAlert from './components/lh-alert/lh-alert.vue'
 import LhAvatar from './components/lh-avatar/lh-avatar.vue'
 import LhEmpty from './components/lh-empty/lh-empty.vue'
 import LhCard from './components/lh-card/lh-card.vue'
+import LhChart from './components/lh-chart/lh-chart.vue'
+import LhCarousel from './components/lh-carousel/lh-carousel.vue'
+import LhCountdown from './components/lh-countdown/lh-countdown.vue'
+import LhList from './components/lh-list/lh-list.vue'
+import LhSearch from './components/lh-search/lh-search.vue'
+import LhPullRefresh from './components/lh-pull-refresh/lh-pull-refresh.vue'
+import LhIndexBar from './components/lh-index-bar/lh-index-bar.vue'
+import LhIndexBarGroup from './components/lh-index-bar-group/lh-index-bar-group.vue'
+import LhIndexBarItem from './components/lh-index-bar-item/lh-index-bar-item.vue'
+import LhWatermark from './components/lh-watermark/lh-watermark.vue'
+import LhEllipsis from './components/lh-ellipsis/lh-ellipsis.vue'
+import LhHighlight from './components/lh-highlight/lh-highlight.vue'
 import LhProgress from './components/lh-progress/lh-progress.vue'
+import LhCircleProgress from './components/lh-circle-progress/lh-circle-progress.vue'
 import LhStatistic from './components/lh-statistic/lh-statistic.vue'
 import LhSpinner from './components/lh-spinner/lh-spinner.vue'
 import LhSegmented from './components/lh-segmented/lh-segmented.vue'
@@ -90,6 +103,7 @@ import LhStep from './components/lh-step/lh-step.vue'
 import LhRate from './components/lh-rate/lh-rate.vue'
 import LhPagination from './components/lh-pagination/lh-pagination.vue'
 import LhImage from './components/lh-image/lh-image.vue'
+import LhImagePreview from './components/lh-image-preview/lh-image-preview.vue'
 import LhDropdown from './components/lh-dropdown/lh-dropdown.vue'
 import LhDropdownItem from './components/lh-dropdown-item/lh-dropdown-item.vue'
 import LhDrawer from './components/lh-drawer/lh-drawer.vue'
@@ -120,6 +134,14 @@ import LhInputTag from './components/lh-input-tag/lh-input-tag.vue'
 import LhAutocomplete from './components/lh-autocomplete/lh-autocomplete.vue'
 import LhMentions from './components/lh-mentions/lh-mentions.vue'
 import LhColorPicker from './components/lh-color-picker/lh-color-picker.vue'
+import LhQrcode from './components/lh-qrcode/lh-qrcode.vue'
+import LhSignature from './components/lh-signature/lh-signature.vue'
+import LhFloatingPanel from './components/lh-floating-panel/lh-floating-panel.vue'
+import LhNavbar from './components/lh-navbar/lh-navbar.vue'
+import LhTabbar from './components/lh-tabbar/lh-tabbar.vue'
+import LhActionSheet from './components/lh-action-sheet/lh-action-sheet.vue'
+import LhNoticeBar from './components/lh-notice-bar/lh-notice-bar.vue'
+import LhBarcode from './components/lh-barcode/lh-barcode.vue'
 // root-portal 是弹层基建组件，不进注册表（easycom 直接用标签）
 import LhRootPortal from './components/lh-root-portal/lh-root-portal.vue'
 
@@ -196,10 +218,34 @@ import type { LhAvatarProps, LhAvatarSize, LhAvatarShape, LhAvatarFit } from './
 import type { LhEmptyProps } from './components/lh-empty/types'
 import type { LhCardProps, LhCardShadow } from './components/lh-card/types'
 import type {
+  LhChartProps,
+  LhChartType,
+  LhChartData,
+} from './components/lh-chart/types'
+import type { LhCarouselProps } from './components/lh-carousel/types'
+import type { LhCountdownProps } from './components/lh-countdown/types'
+import type { LhListProps } from './components/lh-list/types'
+import type { LhSearchProps } from './components/lh-search/types'
+import type { LhPullRefreshProps } from './components/lh-pull-refresh/types'
+import type {
+  LhIndexBarProps,
+  LhIndexBarGroupProps,
+  LhIndexBarItemProps,
+  LhIndexBarContext,
+} from './components/lh-index-bar/types'
+import type { LhWatermarkProps } from './components/lh-watermark/types'
+import type { LhEllipsisProps, LhEllipsisEmits } from './components/lh-ellipsis/types'
+import type { LhHighlightProps } from './components/lh-highlight/types'
+import type {
   LhProgressProps,
   LhProgressType,
   LhProgressStatus,
 } from './components/lh-progress/types'
+import type {
+  LhCircleProgressProps,
+  LhCircleProgressLinecap,
+  LhCircleProgressFormatter,
+} from './components/lh-circle-progress/types'
 import type { LhStatisticProps } from './components/lh-statistic/types'
 import type { LhSpinnerProps } from './components/lh-spinner/types'
 // 尺寸类型真源在 share core（组件 types 同名透传再导出）
@@ -226,6 +272,7 @@ import type { LhStepsProps, LhStepProps, LhStepsContext } from './components/lh-
 import type { LhRateProps } from './components/lh-rate/types'
 import type { LhPaginationProps } from './components/lh-pagination/types'
 import type { LhImageProps } from './components/lh-image/types'
+import type { LhImagePreviewProps, LhImagePreviewEmits } from './components/lh-image-preview/types'
 import type {
   LhDropdownProps,
   LhDropdownContext,
@@ -291,6 +338,22 @@ import type { LhInputTagProps } from './components/lh-input-tag/types'
 import type { LhAutocompleteProps } from './components/lh-autocomplete/types'
 import type { LhMentionsProps } from './components/lh-mentions/types'
 import type { LhColorPickerProps } from './components/lh-color-picker/types'
+import type { LhQrcodeProps, LhQrcodeEccLevel } from './components/lh-qrcode/types'
+import type {
+  LhSignatureProps,
+  LhSignaturePoint,
+  LhSignatureExposed,
+} from './components/lh-signature/types'
+import type {
+  LhFloatingPanelProps,
+  LhFloatingPanelAnchor,
+  LhFloatingPanelAnchors,
+} from './components/lh-floating-panel/types'
+import type { LhNavbarProps } from './components/lh-navbar/types'
+import type { LhTabbarProps, LhTabbarItem } from './components/lh-tabbar/types'
+import type { LhActionSheetProps, LhActionSheetItem } from './components/lh-action-sheet/types'
+import type { LhNoticeBarProps, LhNoticeBarMode } from './components/lh-notice-bar/types'
+import type { LhBarcodeProps, LhBarcodeType } from './components/lh-barcode/types'
 import type {
   LhUniFile,
   LhUniUploadRequest,
@@ -363,7 +426,20 @@ export const lhComponents: (Component & { name?: string })[] = [
   LhAvatar,
   LhEmpty,
   LhCard,
+  LhChart,
+  LhCarousel,
+  LhCountdown,
+  LhList,
+  LhSearch,
+  LhPullRefresh,
+  LhIndexBar,
+  LhIndexBarGroup,
+  LhIndexBarItem,
+  LhWatermark,
+  LhEllipsis,
+  LhHighlight,
   LhProgress,
+  LhCircleProgress,
   LhStatistic,
   LhSpinner,
   LhSegmented,
@@ -378,6 +454,7 @@ export const lhComponents: (Component & { name?: string })[] = [
   LhRate,
   LhPagination,
   LhImage,
+  LhImagePreview,
   LhDropdown,
   LhDropdownItem,
   LhDrawer,
@@ -408,6 +485,14 @@ export const lhComponents: (Component & { name?: string })[] = [
   LhAutocomplete,
   LhMentions,
   LhColorPicker,
+  LhQrcode,
+  LhSignature,
+  LhFloatingPanel,
+  LhNavbar,
+  LhTabbar,
+  LhActionSheet,
+  LhNoticeBar,
+  LhBarcode,
 ]
 
 /**
@@ -473,7 +558,20 @@ export {
   LhAvatar,
   LhEmpty,
   LhCard,
+  LhChart,
+  LhCarousel,
+  LhCountdown,
+  LhList,
+  LhSearch,
+  LhPullRefresh,
+  LhIndexBar,
+  LhIndexBarGroup,
+  LhIndexBarItem,
+  LhWatermark,
+  LhEllipsis,
+  LhHighlight,
   LhProgress,
+  LhCircleProgress,
   LhStatistic,
   LhSpinner,
   LhSegmented,
@@ -488,6 +586,7 @@ export {
   LhRate,
   LhPagination,
   LhImage,
+  LhImagePreview,
   LhDropdown,
   LhDropdownItem,
   LhDrawer,
@@ -518,6 +617,14 @@ export {
   LhAutocomplete,
   LhMentions,
   LhColorPicker,
+  LhQrcode,
+  LhSignature,
+  LhFloatingPanel,
+  LhNavbar,
+  LhTabbar,
+  LhActionSheet,
+  LhNoticeBar,
+  LhBarcode,
   // 挂载点组件（命令式服务依赖）
   LhMessage,
   LhLoading,
@@ -631,10 +738,40 @@ export type {
   // Card
   LhCardProps,
   LhCardShadow,
+  // Chart
+  LhChartProps,
+  LhChartType,
+  LhChartData,
+  // Carousel
+  LhCarouselProps,
+  // Countdown
+  LhCountdownProps,
+  // List
+  LhListProps,
+  // Search
+  LhSearchProps,
+  // PullRefresh
+  LhPullRefreshProps,
+  // IndexBar
+  LhIndexBarProps,
+  LhIndexBarGroupProps,
+  LhIndexBarItemProps,
+  LhIndexBarContext,
+  // Watermark
+  LhWatermarkProps,
+  // Ellipsis
+  LhEllipsisProps,
+  LhEllipsisEmits,
+  // Highlight
+  LhHighlightProps,
   // Progress
   LhProgressProps,
   LhProgressType,
   LhProgressStatus,
+  // CircleProgress
+  LhCircleProgressProps,
+  LhCircleProgressLinecap,
+  LhCircleProgressFormatter,
   // Statistic
   LhStatisticProps,
   // Spinner
@@ -672,6 +809,9 @@ export type {
   // Image
   LhImageProps,
   LhImageFit,
+  // ImagePreview
+  LhImagePreviewProps,
+  LhImagePreviewEmits,
   // Dropdown
   LhDropdownProps,
   LhDropdownItemProps,
@@ -773,6 +913,31 @@ export type {
   // ColorPicker
   LhColorPickerProps,
   LhColorFormat,
+  // Qrcode
+  LhQrcodeProps,
+  LhQrcodeEccLevel,
+  // Signature
+  LhSignatureProps,
+  LhSignaturePoint,
+  LhSignatureExposed,
+  // FloatingPanel
+  LhFloatingPanelProps,
+  LhFloatingPanelAnchor,
+  LhFloatingPanelAnchors,
+  // Navbar
+  LhNavbarProps,
+  // Tabbar
+  LhTabbarProps,
+  LhTabbarItem,
+  // ActionSheet
+  LhActionSheetProps,
+  LhActionSheetItem,
+  // NoticeBar
+  LhNoticeBarProps,
+  LhNoticeBarMode,
+  // Barcode
+  LhBarcodeProps,
+  LhBarcodeType,
   // Message / Loading / Notification
   LhMessageConfig,
   LhMessageOptions,

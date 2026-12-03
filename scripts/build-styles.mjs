@@ -68,6 +68,17 @@
  * 未同步代码：COMPONENT_WXSS_PATCHES 增 table 筛选面板遮罩与 calendar
  * 面板 / 网格布局补丁条目（同 M-w9 口径，本仓这些类均写在各 SFC 内联
  * `<style>`，不进本脚本）。
+ *
+ * 【同步登记 2026-11-07（M-w11）】wxapp 同源脚本继续端专属扩展，本仓不需要、
+ * 未同步代码：① SCSS_NAME_ALIASES 增 collapse-item → collapse 别名（同
+ * 子组件口径，本仓子组件走 SFC `<style src>` 复用父样式）；②
+ * COMPONENT_WXSS_PATCHES 增 link / text / autocomplete / input-tag /
+ * mentions / color-picker 条目——link 下划线形态落到 text 节点、text
+ * 省略 / 下划线修饰落到 .lh-text__content 与复制按钮 __copy、
+ * autocomplete / mentions / color-picker 的页内透明遮罩 __mask 与
+ * autocomplete / mentions 建议列表滚动容器 __options、input-tag 标签
+ * 文案 __tag-text（同上口径，本仓这些类均写在各 SFC 内联 `<style>`，
+ * 不进本脚本）。
  */
 import fs from 'node:fs'
 import path from 'node:path'

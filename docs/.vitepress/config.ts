@@ -9,8 +9,14 @@
  * 侧边栏文案、页脚、主题切换等 UI 文案每语言一份。
  */
 import { defineConfig, loadEnv } from 'vitepress'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { createLocalShareAliases } from '../../scripts/local-share-alias.mjs'
+import {
+  LH_THEME_PRESETS,
+  buildPresetStyleText,
+  LH_PRESET_THEME_STYLE_ID,
+} from '@lh-ui/share/theme'
 import { beianCopyright } from './beian'
 
 const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development'
@@ -20,6 +26,32 @@ const base = env.DOCS_BASE || '/'
 
 // 规范主机（sitemap / og:url / robots 用）：未配 DOCS_HOSTNAME 时默认主站
 const hostname = (env.DOCS_HOSTNAME || 'https://www.lhgb.top').replace(/\/$/, '')
+
+// 防闪烁：构建期把「预设名 → 样式文本」序列化为 JSON，供 head 同步脚本读取。
+// 与 useDocsPresetTheme 共用同一个 <style id="lh-preset-theme"> 元素（同一机制、同一特异性），
+// 不能写 documentElement 内联 style——内联特异性 1,0,0,0 恒压样式表，
+// 会导致运行时切换预设只改了样式表、页面仍读旧内联值（必须刷新才生效），
+// 且会压过暗色变量表。（机制同 lh-ui-plus 文档站）
+const PRESET_STYLE_JSON = JSON.stringify(
+  Object.fromEntries(LH_THEME_PRESETS.map((p) => [p.name, buildPresetStyleText(p.vars)])),
+)
+
+const PRESET_FOUC_SCRIPT = `
+(function () {
+  try {
+    var presets = ${PRESET_STYLE_JSON}
+    var saved = localStorage.getItem('lh-docs-preset')
+    var text = saved && presets[saved] ? presets[saved] : presets['cerblue']
+    var styleEl = document.getElementById('${LH_PRESET_THEME_STYLE_ID}')
+    if (!styleEl) {
+      styleEl = document.createElement('style')
+      styleEl.id = '${LH_PRESET_THEME_STYLE_ID}'
+    }
+    styleEl.textContent = text
+    document.head.appendChild(styleEl)
+  } catch (e) { /* SSR 或 localStorage 不可用时静默失败 */ }
+})()
+`.trim()
 
 // ── locale 清单 ──────────────────────────────────────────────
 // key  = URL 前缀与 docs/ 下的内容目录名（root 除外，root 是中文真源）
@@ -41,8 +73,98 @@ const LOCALES = [
 type Lang = (typeof LOCALES)[number]['lang']
 type Labels = Record<Lang, string>
 
+// ── locale 页面清单（构建期扫描）──────────────────────────────────────────
+// VitePress 语言菜单按「当前页路径 + 目标 locale 前缀」纯字符串拼接生成链接，
+// 不校验目标页是否存在（vitepress/client composables/langs.js）；译本缺页时
+// 语言切换会落到 404（线上再被 nginx try_files 兜底成中文首页）。此处把每语言
+// 实际存在的页面收集起来，供三处门禁查询：侧栏条目 / nav 入口 / 主题语言切换回退。
+//
+// 每次 VitePress 加载 config（dev 启动 / build / config HMR）时重新生成
+// docs/.vitepress/theme/locale-pages.ts，由 theme 静态导入；该文件是生成物
+// （.gitignore），新增译本 md 后重启 docs:dev 或重跑 docs:build 即自动更新。
+// 本仓译本完整，门禁为纯 no-op；机制统一铺设以便未来单语新增组件时自动兜底。
+const NON_CONTENT_DIRS = new Set([
+  '.vitepress',
+  'public',
+  '.beian',
+  'node_modules',
+  ...LOCALES.map((l) => l.key).filter((k) => k !== 'root'),
+])
+
+function collectPages(dir: string): string[] {
+  const out: string[] = []
+  const walk = (d: string, rel: string) => {
+    for (const name of readdirSync(d)) {
+      if (name.startsWith('.')) continue
+      const full = resolve(d, name)
+      if (statSync(full).isDirectory()) {
+        if (NON_CONTENT_DIRS.has(name)) continue
+        walk(full, rel ? `${rel}/${name}` : name)
+      } else if (name.endsWith('.md')) {
+        const slug = name.slice(0, -3)
+        const path = rel ? `${rel}/${slug}` : slug
+        // index.md 是目录首页，映射为空串（locale 根路径）
+        out.push(path === 'index' ? '' : path)
+      }
+    }
+  }
+  walk(dir, '')
+  return out
+}
+
+function generateLocalePages(): Record<string, string[]> {
+  const map: Record<string, string[]> = { root: collectPages(resolve(__dirname, '..')) }
+  for (const l of LOCALES) {
+    if (l.key === 'root') continue
+    const dir = resolve(__dirname, '..', l.key)
+    if (existsSync(dir)) map[l.key] = collectPages(dir)
+  }
+  const header = `/* =====================================================================================
+ * 本文件由 docs/.vitepress/config.ts 自动生成（locale 页面清单），请勿手改。
+ * 新增 / 删除译本 md 后重启 docs:dev 或重跑 docs:build 即自动更新。
+ * 用途：侧栏条目门禁 / nav 入口门禁 / 主题语言切换回退（缺译本时回退到该语言首页）。
+ * ===================================================================================== */`
+  try {
+    writeFileSync(
+      resolve(__dirname, 'theme', 'locale-pages.ts'),
+      `${header}\nexport const LOCALE_PAGES: Record<string, string[]> = ${JSON.stringify(map, null, 2)}\n`,
+    )
+  } catch {
+    /* 只读环境（CI）静默失败：清单仍可内存使用，仅 theme 导入文件缺失 */
+  }
+  return map
+}
+
+const LOCALE_PAGES = generateLocalePages()
+
+function pageExists(key: string, rel: string): boolean {
+  return (LOCALE_PAGES[key] ?? []).includes(rel)
+}
+
+/** 按 items 声明顺序找首个在该语言存在的页面 slug，全缺失时返回 null */
+function firstExistingSlug(
+  key: string,
+  section: string,
+  orderedSlugs: string[],
+): string | null {
+  for (const slug of orderedSlugs) {
+    if (pageExists(key, `${section}/${slug}`)) return slug
+  }
+  return null
+}
+
+/** componentItems 声明顺序的全部组件 slug */
+function allComponentSlugs(): string[] {
+  return componentItems.map((i) => i.slug)
+}
+
+
 // ── UI 文案（每语言一份，术语按 docs/i18n/glossary.md）──────────────
 const UI = {
+  nav: {
+    guide: { 'zh-CN': '指南', 'en-US': 'Guide', 'zh-TW': '指南', 'ja-JP': 'ガイド', 'ko-KR': '가이드', es: 'Guía', ar: 'دليل', 'fr-FR': 'Guide', ru: 'Руководство' },
+    components: { 'zh-CN': '组件', 'en-US': 'Components', 'zh-TW': '元件', 'ja-JP': 'コンポーネント', 'ko-KR': '컴포넌트', es: 'Componentes', ar: 'المكوّنات', 'fr-FR': 'Composants', ru: 'Компоненты' },
+  },
   outline: {
     'zh-CN': '本页目录',
     'en-US': 'On this page',
@@ -297,6 +419,50 @@ const componentItems: { slug: string; labels: Labels }[] = [
     labels: { 'zh-CN': 'Progress 进度条', 'en-US': 'Progress', 'zh-TW': 'Progress 進度條', 'ja-JP': 'Progress プログレスバー', 'ko-KR': 'Progress 진행률 표시줄', es: 'Barra de progreso', ar: 'شريط التقدم Progress', 'fr-FR': 'Barre de progression', ru: 'Индикатор выполнения' },
   },
   {
+    slug: 'circle-progress',
+    labels: { 'zh-CN': 'CircleProgress 进度环', 'en-US': 'CircleProgress', 'zh-TW': 'CircleProgress 進度環', 'ja-JP': 'CircleProgress 円形プログレス', 'ko-KR': 'CircleProgress 원형 진행률', es: 'CircleProgress progreso circular', ar: 'CircleProgress تقدّم دائري', 'fr-FR': 'CircleProgress progression circulaire', ru: 'CircleProgress круговой индикатор' },
+  },
+  {
+    slug: 'chart',
+    labels: { 'zh-CN': 'Chart 统计图', 'en-US': 'Chart', 'zh-TW': 'Chart 統計圖', 'ja-JP': 'Chart グラフ', 'ko-KR': 'Chart 차트', es: 'Gráficos Chart', ar: 'الرسوم البيانية Chart', 'fr-FR': 'Graphiques Chart', ru: 'Диаграммы Chart' },
+  },
+  {
+    slug: 'countdown',
+    labels: { 'zh-CN': 'Countdown 倒计时', 'en-US': 'Countdown', 'zh-TW': 'Countdown 倒數計時', 'ja-JP': 'Countdown カウントダウン', 'ko-KR': 'Countdown 카운트다운', es: 'Cuenta regresiva', ar: 'العد التنازلي Countdown', 'fr-FR': 'Compte à rebours', ru: 'Обратный отсчёт' },
+  },
+  {
+    slug: 'carousel',
+    labels: { 'zh-CN': 'Carousel 轮播', 'en-US': 'Carousel', 'zh-TW': 'Carousel 輪播', 'ja-JP': 'Carousel カルーセル', 'ko-KR': 'Carousel 캐러셀', es: 'Carrusel', ar: 'عرض شرائح Carousel', 'fr-FR': 'Carrousel', ru: 'Карусель' },
+  },
+  {
+    slug: 'list',
+    labels: { 'zh-CN': 'List 滚动列表', 'en-US': 'List', 'zh-TW': 'List 滾動列表', 'ja-JP': 'List リスト', 'ko-KR': 'List 리스트', es: 'Lista', ar: 'قائمة List', 'fr-FR': 'Liste', ru: 'Список' },
+  },
+  {
+    slug: 'search',
+    labels: { 'zh-CN': 'Search 搜索框', 'en-US': 'Search', 'zh-TW': 'Search 搜尋框', 'ja-JP': 'Search 検索', 'ko-KR': 'Search 검색', es: 'Búsqueda', ar: 'بحث Search', 'fr-FR': 'Recherche', ru: 'Поиск' },
+  },
+  {
+    slug: 'pull-refresh',
+    labels: { 'zh-CN': 'PullRefresh 下拉刷新', 'en-US': 'PullRefresh', 'zh-TW': 'PullRefresh 下拉更新', 'ja-JP': 'PullRefresh プル更新', 'ko-KR': 'PullRefresh 당겨서 새로고침', es: 'PullRefresh desliza para actualizar', ar: 'PullRefresh تحديث بالسحب', 'fr-FR': 'PullRefresh rafraîchir', ru: 'PullRefresh потяните' },
+  },
+  {
+    slug: 'index-bar',
+    labels: { 'zh-CN': 'IndexBar 索引栏', 'en-US': 'IndexBar', 'zh-TW': 'IndexBar 索引欄', 'ja-JP': 'IndexBar インデックスバー', 'ko-KR': 'IndexBar 인덱스 바', es: 'IndexBar barra de índice', ar: 'IndexBar شريط الفهرس', 'fr-FR': 'IndexBar barre d’index', ru: 'IndexBar панель индексов' },
+  },
+  {
+    slug: 'watermark',
+    labels: { 'zh-CN': 'Watermark 水印', 'en-US': 'Watermark', 'zh-TW': 'Watermark 浮水印', 'ja-JP': 'Watermark ウォーターマーク', 'ko-KR': 'Watermark 워터마크', es: 'Marca de agua', ar: 'علامة مائية', 'fr-FR': 'Filigrane', ru: 'Водяной знак' },
+  },
+  {
+    slug: 'ellipsis',
+    labels: { 'zh-CN': 'Ellipsis 文本省略', 'en-US': 'Ellipsis', 'zh-TW': 'Ellipsis 文本省略', 'ja-JP': 'Ellipsis テキスト省略', 'ko-KR': 'Ellipsis 텍스트 생략', es: 'Elipsis de texto', ar: 'اقتطاع النص Ellipsis', 'fr-FR': 'Ellipsis de texte', ru: 'Ellipsis усечение текста' },
+  },
+  {
+    slug: 'highlight',
+    labels: { 'zh-CN': 'Highlight 文本高亮', 'en-US': 'Highlight', 'zh-TW': 'Highlight 文字高亮', 'ja-JP': 'Highlight テキストハイライト', 'ko-KR': 'Highlight 텍스트 하이라이트', es: 'Resaltado de texto', ar: 'إبراز النص Highlight', 'fr-FR': 'Surlignage de texte', ru: 'Highlight подсветка текста' },
+  },
+  {
     slug: 'skeleton',
     labels: { 'zh-CN': 'Skeleton 骨架屏', 'en-US': 'Skeleton', 'zh-TW': 'Skeleton 骨架屏', 'ja-JP': 'Skeleton スケルトン', 'ko-KR': 'Skeleton 스켈레톤', es: 'Esqueleto', ar: 'هيكل Skeleton', 'fr-FR': 'Squelette', ru: 'Скелетон' },
   },
@@ -371,6 +537,10 @@ const componentItems: { slug: string; labels: Labels }[] = [
   {
     slug: 'image',
     labels: { 'zh-CN': 'Image 图片', 'en-US': 'Image', 'zh-TW': 'Image 圖片', 'ja-JP': 'Image 画像', 'ko-KR': 'Image 이미지', es: 'Image (imagen)', ar: 'Image (صورة)', 'fr-FR': 'Image (image)', ru: 'Image (изображение)' },
+  },
+  {
+    slug: 'image-preview',
+    labels: { 'zh-CN': 'ImagePreview 图片预览', 'en-US': 'ImagePreview', 'zh-TW': 'ImagePreview 圖片預覽', 'ja-JP': 'ImagePreview 画像プレビュー', 'ko-KR': 'ImagePreview 이미지 미리보기', es: 'ImagePreview (vista previa)', ar: 'ImagePreview (معاينة الصور)', 'fr-FR': 'ImagePreview (aperçu d’images)', ru: 'ImagePreview (просмотр изображений)' },
   },
   {
     slug: 'dropdown',
@@ -476,6 +646,18 @@ const componentItems: { slug: string; labels: Labels }[] = [
     slug: 'color-picker',
     labels: { 'zh-CN': 'ColorPicker 颜色选择器', 'en-US': 'ColorPicker', 'zh-TW': 'ColorPicker 顏色選擇器', 'ja-JP': 'ColorPicker カラーピッカー', 'ko-KR': 'ColorPicker 컬러 피커', es: 'ColorPicker (selector de color)', ar: 'ColorPicker (منتقي الألوان)', 'fr-FR': 'ColorPicker (sélecteur de couleur)', ru: 'ColorPicker (палитра цветов)' },
   },
+  {
+    slug: 'qrcode',
+    labels: { 'zh-CN': 'Qrcode 二维码', 'en-US': 'Qrcode', 'zh-TW': 'Qrcode 二維碼', 'ja-JP': 'Qrcode 二次元コード', 'ko-KR': 'Qrcode QR 코드', es: 'Qrcode (código QR)', ar: 'Qrcode (رمز الاستجابة السريع)', 'fr-FR': 'Qrcode (code QR)', ru: 'Qrcode (QR-код)' },
+  },
+  {
+    slug: 'signature',
+    labels: { 'zh-CN': 'Signature 签名', 'en-US': 'Signature', 'zh-TW': 'Signature 簽名', 'ja-JP': 'Signature 署名', 'ko-KR': 'Signature 서명', es: 'Signature (firma)', ar: 'Signature (توقيع)', 'fr-FR': 'Signature (signature)', ru: 'Signature (подпись)' },
+  },
+  {
+    slug: 'floating-panel',
+    labels: { 'zh-CN': 'FloatingPanel 悬浮面板', 'en-US': 'FloatingPanel', 'zh-TW': 'FloatingPanel 懸浮面板', 'ja-JP': 'FloatingPanel 浮遊パネル', 'ko-KR': 'FloatingPanel 플로팅 패널', es: 'FloatingPanel (panel flotante)', ar: 'FloatingPanel (لوحة عائمة)', 'fr-FR': 'FloatingPanel (panneau flottant)', ru: 'FloatingPanel (плавающая панель)' },
+  },
 ]
 
 const serviceItems: { slug: string; labels: Labels }[] = [
@@ -493,16 +675,23 @@ const serviceItems: { slug: string; labels: Labels }[] = [
   },
 ]
 
-function buildSidebar(prefix: string, lang: Lang) {
-  const group = (labels: Labels, items: { slug: string; labels: Labels }[]) => ({
-    text: labels[lang],
-    items: items.map((item) => ({ text: item.labels[lang], link: `${prefix}/${item.slug}` })),
-  })
+// 条目级内容门禁：译本目录缺该页时隐藏侧栏条目（页面本就 404），
+// 避免侧栏出现坏链；整组为空时隐藏该组。译本补齐后自动恢复（2026-11-30）。
+function buildSidebar(prefix: string, lang: Lang, key: string) {
+  const group = (labels: Labels, section: string, items: { slug: string; labels: Labels }[]) => {
+    const kept = items.filter((i) => pageExists(key, `${section}/${i.slug}`))
+    return kept.length
+      ? {
+          text: labels[lang],
+          items: kept.map((item) => ({ text: item.labels[lang], link: `${prefix}/${section}/${item.slug}` })),
+        }
+      : null
+  }
   return [
-    group(guideGroup, guideItems.map((i) => ({ slug: `guide/${i.slug}`, labels: i.labels }))),
-    group(componentGroup, componentItems.map((i) => ({ slug: `components/${i.slug}`, labels: i.labels }))),
-    group(serviceGroup, serviceItems.map((i) => ({ slug: `services/${i.slug}`, labels: i.labels }))),
-  ]
+    group(guideGroup, 'guide', guideItems),
+    group(componentGroup, 'components', componentItems),
+    group(serviceGroup, 'services', serviceItems),
+  ].filter((g): g is NonNullable<typeof g> => g !== null)
 }
 
 // ── 由 LOCALES + UI + 侧边栏数据自动生成九份 locale 配置 ───────────────
@@ -523,7 +712,16 @@ function buildLocales() {
       description: UI.description[l.lang],
       ...(l.dir ? { dir: l.dir } : {}),
       themeConfig: {
-        sidebar: buildSidebar(prefix, l.lang),
+        // nav 入口门禁：链接回退到该语言首个存在的页面；整段无译本时隐藏该项
+        nav: [
+          ...(firstExistingSlug(l.key, 'guide', guideItems.map((i) => i.slug))
+            ? [{ text: UI.nav.guide[l.lang], link: `${prefix}/guide/${firstExistingSlug(l.key, 'guide', guideItems.map((i) => i.slug))}`, activeMatch: `${prefix}/guide/` }]
+            : []),
+          ...(firstExistingSlug(l.key, 'components', allComponentSlugs())
+            ? [{ text: UI.nav.components[l.lang], link: `${prefix}/components/${firstExistingSlug(l.key, 'components', allComponentSlugs())}`, activeMatch: `${prefix}/components/` }]
+            : []),
+        ],
+        sidebar: buildSidebar(prefix, l.lang, l.key),
         outline: { level: [2, 3], label: UI.outline[l.lang] },
         docFooter: { prev: UI.prev[l.lang], next: UI.next[l.lang] },
         lastUpdated: { text: UI.lastUpdated[l.lang] },
@@ -603,6 +801,8 @@ export default defineConfig({
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
       }),
     ],
+    // 主题预设防闪烁：在页面首次绘制前同步应用用户上次选择的预设变量
+    ['script', {}, PRESET_FOUC_SCRIPT],
   ],
   themeConfig: {
     siteTitle: 'lh-ui-uniapp',
@@ -614,6 +814,9 @@ export default defineConfig({
       alias: [
         // 文档站只做展示，不引库源码；样式直接引构建产物 CSS
         { find: '@', replacement: resolve(__dirname, '..') },
+        // 预设切换器消费 @lh-ui/share/theme：家族布局下解析到同级 share 仓源码
+        // （改 share 即时在 docs 生效）；兄弟仓不存在时守卫返回空、回退 npm 包
+        ...createLocalShareAliases(resolve(__dirname, '../..')),
       ],
     },
   },

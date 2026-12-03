@@ -57,6 +57,7 @@ const list = [
   { name: 'Rate 评分', desc: '半星 / 只读 / 分数文本 / 自定义字符', path: '/pages/rate/rate' },
   { name: 'Pagination 分页', desc: '页码 / 省略 / 跳页 / 条数切换', path: '/pages/pagination/pagination' },
   { name: 'Image 图片', desc: '填充模式 / 懒加载 / 失败占位 / 预览', path: '/pages/image/image' },
+  { name: 'ImagePreview 图片预览', desc: '原生预览薄壳 / 下标归一 / 受控开关', path: '/pages/image-preview/image-preview' },
   { name: 'Dropdown 下拉菜单', desc: '触发方式 / 禁用项 / 受控 / 最大高度', path: '/pages/dropdown/dropdown' },
   { name: 'Drawer 抽屉', desc: '四方向 / 尺寸 / 遮罩关闭 / 底部安全区', path: '/pages/drawer/drawer' },
   { name: 'Popover 弹出框', desc: '富内容 / 触发方式 / 方位 / 宽度', path: '/pages/popover/popover' },
@@ -84,6 +85,13 @@ const list = [
   { name: 'Autocomplete 自动补全', desc: '过滤 / 键盘导航 / 选中回调', path: '/pages/autocomplete/autocomplete' },
   { name: 'Mentions 提及', desc: '@ 触发 / 过滤 / 多行', path: '/pages/mentions/mentions' },
   { name: 'ColorPicker 颜色选择器', desc: '色板 / 滑杆 / 透明度 / 预设', path: '/pages/color-picker/color-picker' },
+  { name: 'Signature 签名', desc: 'canvas 平滑笔迹 / 撤销 / 橡皮擦 / 导出', path: '/pages/signature/signature' },
+  { name: 'FloatingPanel 悬浮面板', desc: '锚点吸附 / 拖拽跟手 / 受控档位', path: '/pages/floating-panel/floating-panel' },
+  { name: 'Navbar 顶部导航栏', desc: '标题 / 左右按钮 / 具名插槽 / 固定占位', path: '/pages/navbar/navbar' },
+  { name: 'Tabbar 底部标签栏', desc: '受控激活 / 图标 / 角标圆点 / 安全区', path: '/pages/tabbar/tabbar' },
+  { name: 'ActionSheet 动作面板', desc: '分组 / 禁用 / 危险色 / 遮罩关闭', path: '/pages/action-sheet/action-sheet' },
+  { name: 'NoticeBar 公告栏', desc: '跑马灯 / 多行逐条 / 速率 / 可关闭', path: '/pages/notice-bar/notice-bar' },
+  { name: 'Barcode 条形码', desc: 'CODE128 / EAN13 / canvas 双端 / 可读数字', path: '/pages/barcode/barcode' },
   { name: 'ConfigProvider 全局配置', desc: '主题变量 / 暗色 / 组件级主题 / 尺寸', path: '/pages/config-provider/config-provider' },
 ]
 

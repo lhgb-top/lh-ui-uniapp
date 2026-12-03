@@ -9,9 +9,13 @@ uniapp 细节见 `../docs/uniapp/uniapp组件库计划.md`。
 **一个 core（`@lh-ui/share` 的纯函数），各框架只是 UI 层**。本库只写响应式胶水、SFC 模板、
 install 与命令式服务；**不持有任何 core / 样式 / 文案副本**。
 
-- 唯一运行时依赖：`@lh-ui/share`（`^0.3.0`）；peer：`vue@^3.3.0`（uni-app 内置，不显式声明）。
-- 首版平台范围：**H5 + 微信小程序**。明确不做 nvue、不做 App 端原生渲染、不声明支持
-  支付宝/抖音小程序（计划文档已登记，后续按需扩）。
+- 唯一运行时依赖：`@lh-ui/share`（`^0.5.0`）；peer：`vue@^3.3.0`（uni-app 内置，不显式声明）。
+- 平台范围：**H5 + 微信小程序**稳定；**支付宝 / 抖音小程序**（M4.9）、**鸿蒙端**
+  （M5.1，APP-HARMONY，ArkWeb 渲染）、**飞书 / QQ 小程序**（M5.2）、**百度 / 京东 /
+  快手小程序**（M5.3）与**小红书小程序**（M-w14，2026-11-14，按快手同列保守口径）
+  均为 🧪 实验性加列（11 端均过 `pnpm smoke` 全端编译冒烟，2026-11-14 实测）。
+  明确不做 nvue、不做传统 App 端原生渲染
+  （manifest 不含 app-plus 段）、不做 360 小程序（无 vue3 编译包，见计划 §二十 D-15）。
 - 组件样式唯一源在 `@lh-ui/share/styles/`；但 uni-app 使用方工程的 sass 无法解析
   bare specifier（见红线 2），所以本库**构建期输出自足 CSS 产物**（`style.css`），
   SFC 用 `<style src="./style.css">` 引入，使用方零 sass 依赖。
@@ -68,8 +72,11 @@ docs/                          VitePress 文档站（DOCS_BASE=/lhui/uniapp/）
 
 ## 依赖形态
 
-与 plus / vue2 一致：`@lh-ui/share` 以 npm 范围版本 `^0.3.0` 依赖，`pnpm install`
+与 plus / vue2 一致：`@lh-ui/share` 以 npm 范围版本 `^0.5.0` 依赖，`pnpm install`
 直接从 registry 解析。share 每发新版，本库需 `pnpm up @lh-ui/share` + 全量回归 + 再发版。
+@dcloudio 全家桶（15 个运行时包）按 alpha 构建号整组联动升降，升级走 changeset +
+全量回归；每周依赖检查由 `.github/workflows/dep-check.yml` 报告型流水线承接（开
+issue，不自动改文件）。
 
 本地开发不依赖 npm：`scripts/local-share-alias.mjs` 的 `createLocalShareAliases`
 在家族布局下（三仓同父目录）把 `@lh-ui/share/**` 解析到同级 share 仓**源码**，
@@ -231,6 +238,7 @@ docs/                          VitePress 文档站（DOCS_BASE=/lhui/uniapp/）
 | 图标字体构建 | `pnpm build:iconfont` |
 | 资产一键重建 | `pnpm build:assets`（iconfont + styles） |
 | WXSS 白名单门禁 | `pnpm verify:wxss`（build:styles 之后跑） |
+| 全端编译冒烟（集成测试） | `pnpm smoke`（10 端顺序构建 + 产物结构断言；支持 `node scripts/build-smoke.mjs --only=mp-baidu` / `--json`） |
 | H5 dev / build | `pnpm dev:h5` / `pnpm build:h5` |
 | 微信小程序 dev / build | `pnpm dev:mp-weixin` / `pnpm build:mp-weixin` |
 | 文档站 dev / build / preview | `pnpm docs:dev` / `pnpm docs:build` / `pnpm docs:preview` |
